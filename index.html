@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كمّل المثل</title>
+<meta name="claude:search" content="لعبة أمثال تونسية: اختار تكملة المثل قبل ما يوفى الوقت. Tunisian proverbs quiz game.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f9fc;--ink:#0d2c4d;--blue:#1565a8;--card:#fff;--sun:#f2b705;--ok:#1f7a4d;--no:#b3312c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#081a2e;--ink:#eaf3fb;--blue:#4da3e0;--card:#102a47}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081a2e;--ink:#eaf3fb;--blue:#4da3e0;--card:#102a47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.7 Tajawal,sans-serif}
+main{max-width:440px;margin:auto;padding:20px;text-align:center}
+h1{font:700 44px 'Reem Kufi',sans-serif;color:var(--blue);margin:8px 0}
+.door{background:var(--blue);border-radius:200px 200px 14px 14px;padding:56px 18px 24px;color:var(--bg);border:6px double var(--sun);min-height:230px;display:flex;align-items:center;justify-content:center;font:700 28px/1.8 'Reem Kufi',sans-serif}
+.row{display:flex;justify-content:space-between;margin:10px 0;font-weight:800}
+.bar{height:8px;background:var(--card);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun)}
+button{display:block;width:100%;margin-top:12px;padding:14px;border:2px solid var(--blue);border-radius:12px;background:var(--card);color:var(--ink);font:800 19px Tajawal,sans-serif;cursor:pointer}
+button.ok{background:var(--ok);color:#fff}button.no{background:var(--no);color:#fff}
+button:disabled:not(.ok,.no){opacity:.55}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1565a8">
+</head>
+<body>
+<main id="app"></main>
+<script>
+// كل سطر: البداية|الصحيحة|غالطة|غالطة ، وكل 8 أسطر مرحلة
+const Q=`يد وحدة…|ما تصفّقش|ما تطيّبش|تتعب فيسع
+الجار…|قبل الدار|باب الدار|خير من المال
+القرد في عين أمّو…|غزال|سبع|عريس
+الصبر…|مفتاح الفرج|دوا المريض|نصّ الربح
+الحركة…|بركة|تعب|صحّة
+الصديق…|وقت الضيق|قبل الطريق|كنز عتيق
+اللي فات…|مات|يرجع|يتعاود
+من جدّ…|وجد|تعب|سبق
+اللي فاتك بليلة…|فاتك بحيلة|فاتك بعام|ما تلحقوش
+خبّي قرشك الأبيض…|ليومك الأكحل|لعرسك الكبير|تحت المخدّة
+اسأل مجرّب…|وما تسألش طبيب|وما تسألش قريب|يعطيك الصحيح
+كل تأخيرة…|فيها خيرة|فيها حيرة|تجيب غصرة
+القناعة…|كنز ما يفنى|نصّ الغنى|راحة البال
+الوقاية…|خير من العلاج|نصّ الصحّة|تحميك ديما
+العجلة…|من الشيطان|تقرّب البعيد|تربّح الوقت
+لسانك حصانك…|إن صنتو صانك|إن طلقتو سبقك|ما تأمنلوش
+على قدّ لحافك…|مدّ ساقيك|غطّي راسك|ارقد وارتاح
+الباب اللي يجيك منو الريح…|سدّو واستريح|حلّو للريح|بدّلو بالمليح
+اللي يحسب وحدو…|يفضلّو|يغلط ديما|يتعب مخّو
+اللي في القدر…|تهزّو المغرفة|يطيب بالصبر|ما يعرفو حدّ
+العين بصيرة…|واليد قصيرة|والقلب حاير|والجيب فارغ
+ابن الوزّ…|عوّام|طيّار|وزّ كيف بوه
+قطرة قطرة…|يحمل الواد|تعبّي الجرّة|يتثقب الحجر
+ما يحكّ جلدك…|كان ظفرك|كان خوك|كان طبيبك
+الطمع…|يفسّد الطبع|يقصّر العمر|ما يشبّعش
+من شبّ على شيء…|شاب عليه|ما نساهش|تعب منّو
+دوام الحال…|من المحال|راحة البال|نعمة كبيرة
+فاقد الشيء…|لا يعطيه|يلوّج عليه|يعرف قيمتو
+خير الكلام…|ما قلّ ودلّ|ما كان بالعقل|اللي في وقتو
+كلّ ممنوع…|مرغوب|مكروه|مخبّي
+في التأنّي السلامة…|وفي العجلة الندامة|وفي الزربة الغرامة|وفي الصبر الكرامة
+اللي يزرع الريح…|يحصد العاصفة|ما يحصد شي|يلمّ الغبار
+ضربة بالفاس…|خير من عشرة بالقادوم|تكسّر الحجرة الصحيحة|تغني على تعب النهار
+يا مزيّن من برّا…|آش حالك من داخل|ما أحلاك في العين|ربّي يزيدك زين
+اللي يحبّ العسل…|يصبر لقرص النحل|يربّي النحل في دارو|يدفع فيه الغالي
+رب أخ لك…|لم تلده أمّك|خير من ولد عمّك|يعرفك كيف روحك
+إذا كان الكلام من فضّة…|فالسكوت من ذهب|فالضحك من جوهر|فالفعل من نحاس
+اللي تعرفو خير…|من اللي ما تعرفوش|من اللي تسمع بيه|ملّي يعجبك شكلو
+البعيد على العين…|بعيد على القلب|قريب للبال|يوحشك أكثر
+اللي استحاو…|ماتوا|سكتوا|ربحوا`.split('\n').map(l=>l.split('|'));
+const N=['الحومة','السوق','المدينة العتيقة','القهوة','الحكماء'],S=[15,13,11,9,8];
+const app=document.getElementById('app');
+let list,L,i,score,lives,t,timer,locked,open=1,best={};
+try{open=+localStorage.getItem('open')||1;best=JSON.parse(localStorage.getItem('b'))||{}}catch(e){}
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const btn=(box,txt,fn,off)=>{const b=document.createElement('button');b.textContent=txt;b.disabled=off;b.onclick=()=>fn(b);box.append(b)};
+function menu(msg){
+ clearInterval(timer);
+ app.innerHTML=`<h1>كمّل المثل</h1><p>${msg||'اختار المرحلة'}</p><div id="o"></div>`;
+ N.forEach((n,k)=>btn(o,`${k<open?'':'🔒 '}مرحلة ${k+1}: ${n}${best[k]?' ⭐ '+best[k]:''}`,()=>start(k),k>=open))}
+function start(k){L=k;list=mix(Q.slice(k*8,k*8+8));i=score=0;lives=3;ask()}
+function ask(){
+ if(!lives)return menu('وفاو المحاولات، عاود جرّب');
+ if(i>=8){best[L]=Math.max(best[L]||0,score);open=Math.max(open,Math.min(L+2,5));
+  try{localStorage.setItem('open',open);localStorage.setItem('b',JSON.stringify(best))}catch(e){}
+  return menu(L<4?`برافو! ${score} نقطة، تحلّت المرحلة ${L+2}`:`مبروك! إنت من الحكماء، ${score} نقطة`)}
+ const q=list[i];t=S[L]*10;locked=false;
+ app.innerHTML=`<div class="row"><span>نقاط: ${score}</span><span>${i+1}/8</span><span aria-label="محاولات">${'❤️'.repeat(lives)}</span></div><div class="door">${q[0]}</div><p class="bar"><i style="width:100%"></i></p><div id="o"></div>`;
+ for(const a of mix(q.slice(1)))btn(o,a,b=>pick(b,a===q[1]));
+ btn(o,'ارجع للمراحل',()=>menu());
+ timer=setInterval(()=>{t--;app.querySelector('.bar i').style.width=t*10/S[L]+'%';if(t<=0)pick(null,false)},100)}
+function pick(b,ok){
+ if(locked)return;locked=true;clearInterval(timer);
+ if(ok)score+=10+Math.ceil(t/10);else lives--;
+ if(b)b.className=ok?'ok':'no';
+ [...o.children].find(x=>x.textContent===list[i][1]).className='ok';
+ [...o.children].forEach(x=>x.disabled=true);
+ setTimeout(()=>{i++;ask()},1300)}
+menu();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
